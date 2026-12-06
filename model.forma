@@ -1,0 +1,274 @@
+# Stylized CAD Pistol for Roblox Studio
+# Coordinate convention: Z-up, Front (muzzle) = -Y, Rear = +Y, Right = +X
+units("mm")
+
+# --- 1. UPPER SLIDE WITH CHAMFERED FACETS, REAR SERRATIONS & EJECTION PORT ---
+_slide_profile = [
+  (-14.0, 10.0),
+  (14.0, 10.0),
+  (16.0, 12.0),
+  (16.0, 33.0),
+  (9.0, 40.0),
+  (-9.0, 40.0),
+  (-16.0, 33.0),
+  (-16.0, 12.0)
+]
+
+_chin_cut = extrude2d([(-103.0, 8.0), (-83.0, 8.0), (-103.0, 19.0)], -18.0, 18.0)
+  | rot(90, 0, 90)
+
+_hammer_slot = box(9.6, 14.0, 25.0)
+  | bevel(vertical, 1.5)
+  | move(0.0, 69.0, 21.0)
+
+_ej_cut = box(16.0, 38.0, 20.0)
+  | bevel(vertical, 2.8)
+  | move(10.2, -11.0, 32.0)
+
+_serr_cutter = box(4.6, 4.0, 22.0)
+  | bevel(vertical, 0.8)
+  | rot(15, 0, 0)
+
+_serr_pts_r = [(16.2, 29.5 + i * 8.8, 22.5) for i in range(4)]
+_serr_pts_l = [(-16.2, 29.5 + i * 8.8, 22.5) for i in range(4)]
+
+_slide = extrude2d(_slide_profile, -72.0, 100.0)
+  | bevel(outer_rim, 2.8)
+  | rot(90, 0, 0)
+  | mat("slide_gunmetal", color=(0.20, 0.24, 0.31), metallic=0.72, roughness=0.32)
+  | cut(_chin_cut)
+  | cut(_hammer_slot)
+  | cut(_ej_cut)
+  | cut(_serr_cutter, at=_serr_pts_r)
+  | cut(_serr_cutter, at=_serr_pts_l)
+
+# Solid metallic chamber / breech block visible inside the ejection port
+_chamber_profile = [
+  (-2.0, 16.0),
+  (13.2, 16.0),
+  (13.2, 30.8),
+  (7.4, 36.6),
+  (-2.0, 36.6)
+]
+_chamber = extrude2d(_chamber_profile, -11.0, 32.0)
+  | rot(90, 0, 0)
+  | mat("barrel_steel", color=(0.75, 0.79, 0.85), metallic=0.88, roughness=0.24)
+
+# --- 2. PROTRUDING BARREL WITH MUZZLE BORE ---
+_barrel = cyl(6.8, 29.0, segs=20)
+  | bevel(outer_rim, 1.5)
+  | rot(90, 0, 0)
+  | move(0.0, -102.5, 25.5)
+  | mat("barrel_steel", color=(0.75, 0.79, 0.85), metallic=0.88, roughness=0.24)
+
+_muzzle_bore = cyl(4.1, 26.0, segs=20)
+  | rot(90, 0, 0)
+  | move(0.0, -106.5, 25.5)
+  | mat("bore_dark", color=(0.06, 0.07, 0.09), metallic=0.15, roughness=0.88)
+
+# --- 3. FRONT SIGHT & NOTCHED REAR SIGHT ---
+_fs_profile = [
+  (-92.5, 38.0),
+  (-77.5, 38.0),
+  (-79.0, 47.2),
+  (-87.0, 47.2),
+  (-92.5, 42.2)
+]
+_front_sight = extrude2d(_fs_profile, -2.6, 2.6)
+  | bevel(outer_rim, 0.65)
+  | rot(90, 0, 90)
+  | mat("hardware_accent", color=(0.48, 0.53, 0.60), metallic=0.78, roughness=0.28)
+
+_rear_notch = box(6.0, 24.0, 6.6)
+  | bevel(bottom_rim, 0.8)
+  | move(0.0, 52.5, 46.3)
+
+_rear_sight = box(18.6, 17.0, 9.8, at=(0.0, 52.5, 42.9))
+  | bevel(vertical, 2.0)
+  | bevel(top_rim, 1.0)
+  | mat("hardware_accent", color=(0.48, 0.53, 0.60), metallic=0.78, roughness=0.28)
+  | cut(_rear_notch)
+
+# --- 4. LOWER FRAME & UNDER-BARREL ACCESSORY RAIL ---
+_frame_profile = [
+  (-92.0, 13.0),
+  (66.0, 13.0),
+  (83.5, 10.5),
+  (83.5, 5.5),
+  (67.0, -2.0),
+  (-86.0, -2.0),
+  (-92.0, 3.0)
+]
+_frame = extrude2d(_frame_profile, -13.5, 13.5)
+  | bevel(vertical, 1.8)
+  | bevel(outer_rim, 1.4)
+  | rot(90, 0, 90)
+  | mat("frame_polymer", color=(0.34, 0.38, 0.45), metallic=0.25, roughness=0.55)
+
+_rail_slot = box(28.0, 5.2, 4.5)
+_rail_side_groove = box(3.2, 52.0, 2.8) | rot(0, 45, 0)
+
+_rail = box(22.6, 46.0, 9.2, at=(0.0, -64.0, -3.1))
+  | bevel(vertical, 2.2)
+  | bevel(bottom_rim, 1.5)
+  | mat("frame_polymer", color=(0.34, 0.38, 0.45), metallic=0.25, roughness=0.55)
+  | cut(_rail_slot, at=[(0.0, -75.5, -7.7), (0.0, -64.0, -7.7), (0.0, -52.5, -7.7)])
+  | cut(_rail_side_groove, at=[(11.6, -64.0, -3.6), (-11.6, -64.0, -3.6)])
+
+# --- 5. ERGONOMIC ANGLED GRIP, RELIEF PANELS & FLARED MAGAZINE BASE ---
+_grip_profile = [
+  (15.5, 5.0),
+  (66.5, 5.0),
+  (65.5, -10.0),
+  (83.0, -83.5),
+  (36.0, -83.5),
+  (16.2, -17.5)
+]
+_grip = extrude2d(_grip_profile, -13.0, 13.0)
+  | bevel(vertical, 4.5)
+  | bevel(outer_rim, 3.2)
+  | rot(90, 0, 90)
+  | mat("frame_polymer", color=(0.34, 0.38, 0.45), metallic=0.25, roughness=0.55)
+
+_panel_profile = [
+  (24.5, -15.5),
+  (58.0, -15.5),
+  (74.0, -73.5),
+  (42.5, -73.5)
+]
+_panel_groove = box(3.2, 44.0, 4.2)
+  | bevel(vertical, 0.8)
+  | rot(-16, 0, 0)
+
+_panel_groove_pts_r = [(15.5, 49.0 + i * 3.5, -28.0 - i * 12.2) for i in range(4)]
+_panel_groove_pts_l = [(-15.5, 49.0 + i * 3.5, -28.0 - i * 12.2) for i in range(4)]
+
+_grip_panels = extrude2d(_panel_profile, -15.1, 15.1)
+  | bevel(vertical, 3.2)
+  | bevel(outer_rim, 1.2)
+  | rot(90, 0, 90)
+  | mat("grip_scale", color=(0.16, 0.19, 0.24), metallic=0.12, roughness=0.68)
+  | cut(_panel_groove, at=_panel_groove_pts_r)
+  | cut(_panel_groove, at=_panel_groove_pts_l)
+
+_mag_profile = [
+  (33.5, -79.0),
+  (84.5, -79.0),
+  (87.5, -89.0),
+  (84.0, -93.5),
+  (29.5, -93.5),
+  (27.0, -87.5)
+]
+_mag_base = extrude2d(_mag_profile, -15.4, 15.4)
+  | bevel(vertical, 2.0)
+  | bevel(outer_rim, 2.0)
+  | rot(90, 0, 90)
+  | mat("grip_scale", color=(0.16, 0.19, 0.24), metallic=0.12, roughness=0.68)
+
+# --- 6. TRIGGER GUARD, CURVED TRIGGER & REAR HAMMER ---
+_tg_outer = [
+  (-35.0, 2.0),
+  (26.0, 2.0),
+  (28.0, -27.5),
+  (-28.5, -27.5),
+  (-35.0, -11.5)
+]
+_tg_hole = [
+  (-22.0, -2.0),
+  (17.5, -2.0),
+  (21.5, -21.5),
+  (-19.5, -21.5),
+  (-24.0, -11.0)
+]
+_trigger_guard = extrude2d(_tg_outer, -6.8, 6.8, holes=[_tg_hole])
+  | bevel(vertical, 2.0)
+  | bevel(outer_rim, 0.9)
+  | rot(90, 0, 90)
+  | mat("frame_polymer", color=(0.34, 0.38, 0.45), metallic=0.25, roughness=0.55)
+
+_trig_profile = [
+  (-3.5, 2.0),
+  (5.5, 2.0),
+  (6.5, -9.5),
+  (1.2, -18.0),
+  (-4.4, -17.0),
+  (-0.3, -9.5)
+]
+_trigger = extrude2d(_trig_profile, -3.2, 3.2)
+  | bevel(outer_rim, 0.7)
+  | rot(90, 0, 90)
+  | mat("barrel_steel", color=(0.75, 0.79, 0.85), metallic=0.88, roughness=0.24)
+
+_hammer_profile = [
+  (61.0, 10.5),
+  (73.5, 10.5),
+  (77.5, 22.0),
+  (84.8, 28.5),
+  (82.2, 33.8),
+  (72.5, 30.8),
+  (61.0, 28.0)
+]
+_hammer = extrude2d(_hammer_profile, -3.6, 3.6)
+  | bevel(vertical, 1.2)
+  | bevel(outer_rim, 0.8)
+  | rot(90, 0, 90)
+  | mat("barrel_steel", color=(0.75, 0.79, 0.85), metallic=0.88, roughness=0.24)
+
+# --- 7. DECORATIVE HARDWARE: FRAME BOLTS, SLIDE CATCH & MAG RELEASE BUTTON ---
+_hex_bolt = cyl(2.8, 29.4, segs=6)
+  | bevel(outer_rim, 0.55)
+  | rot(0, 90, 0)
+  | mat("hardware_accent", color=(0.48, 0.53, 0.60), metallic=0.78, roughness=0.28)
+
+_rear_pin = cyl(2.4, 29.2, segs=8)
+  | bevel(outer_rim, 0.5)
+  | rot(0, 90, 0)
+  | move(0.0, 62.5, 6.2)
+  | mat("hardware_accent", color=(0.48, 0.53, 0.60), metallic=0.78, roughness=0.28)
+
+_mag_btn_profile = [
+  (19.5, -3.8),
+  (25.5, -3.8),
+  (28.0, -12.2),
+  (22.0, -12.2)
+]
+_mag_btn = extrude2d(_mag_btn_profile, -14.7, 14.7)
+  | bevel(vertical, 1.5)
+  | bevel(outer_rim, 0.75)
+  | rot(90, 0, 90)
+  | mat("hardware_accent", color=(0.48, 0.53, 0.60), metallic=0.78, roughness=0.28)
+
+_catch_profile = [
+  (-20.0, 7.2),
+  (3.0, 7.2),
+  (3.0, 11.4),
+  (-4.5, 11.4),
+  (-7.0, 9.8),
+  (-20.0, 9.8)
+]
+_slide_catch = extrude2d(_catch_profile, -14.5, 14.5)
+  | bevel(vertical, 0.8)
+  | bevel(outer_rim, 0.6)
+  | rot(90, 0, 90)
+  | mat("hardware_accent", color=(0.48, 0.53, 0.60), metallic=0.78, roughness=0.28)
+
+# --- FINAL WATERTIGHT ASSEMBLY ---
+pistol = _slide
+  | add(_chamber)
+  | add(_barrel)
+  | cut(_muzzle_bore)
+  | add(_front_sight)
+  | add(_rear_sight)
+  | add(_frame)
+  | add(_rail)
+  | add(_grip)
+  | add(_grip_panels)
+  | add(_mag_base)
+  | add(_trigger_guard)
+  | add(_trigger)
+  | add(_hammer)
+  | add(_hex_bolt, at=[(0.0, -35.0, 4.8), (0.0, 11.5, 4.6)])
+  | add(_rear_pin)
+  | add(_mag_btn)
+  | add(_slide_catch)
+  | smooth(angle=32)
